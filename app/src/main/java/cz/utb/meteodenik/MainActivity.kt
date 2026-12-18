@@ -1,4 +1,3 @@
-
 package cz.utb.meteodenik
 
 import android.content.IntentFilter
