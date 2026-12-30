@@ -1,3 +1,4 @@
+
 package cz.utb.meteodenik.ui
 
 import android.Manifest
@@ -103,20 +104,24 @@ fun PolohaKarta(onPolohaPovolena: () -> Unit) {
                 poloha = null
                 polohaNedostupna = true
             }
+        } else {
+            poloha = null
+            polohaNedostupna = false
         }
     }
 
     val spoustec = rememberLauncherForActivityResult(
         ActivityResultContracts.RequestPermission()
     ) { povoleno ->
+
         stav = when {
             povoleno -> StavOpravneni.UDELENO
 
-            activity != null && ActivityCompat
-                .shouldShowRequestPermissionRationale(
-                    activity,
-                    OPRAVNENI_POLOHA
-                ) -> StavOpravneni.ODMITNUTO
+            activity != null &&
+                    ActivityCompat.shouldShowRequestPermissionRationale(
+                        activity,
+                        OPRAVNENI_POLOHA
+                    ) -> StavOpravneni.ODMITNUTO
 
             else -> StavOpravneni.ODMITNUTO_NATRVALO
         }
@@ -158,6 +163,10 @@ fun PolohaKarta(onPolohaPovolena: () -> Unit) {
                     }
 
                     aktualniNactiPolohu()
+                } else if (stav == StavOpravneni.UDELENO) {
+                    stav = StavOpravneni.NEZNAMY
+                    poloha = null
+                    polohaNedostupna = false
                 }
             }
         }
@@ -171,6 +180,7 @@ fun PolohaKarta(onPolohaPovolena: () -> Unit) {
 
     Column(modifier = Modifier.padding(16.dp)) {
         when (stav) {
+
             StavOpravneni.UDELENO -> {
                 Text(
                     stringResource(R.string.poloha_povolena),
@@ -197,7 +207,7 @@ fun PolohaKarta(onPolohaPovolena: () -> Unit) {
             StavOpravneni.ODMITNUTO_NATRVALO -> {
                 Text(
                     text = stringResource(
-                        R.string.poloha_bez_opravneni
+                        R.string.poloha_trvale_odmitnuta
                     ),
                     style = MaterialTheme.typography.bodyMedium
                 )
@@ -237,13 +247,24 @@ fun PolohaKarta(onPolohaPovolena: () -> Unit) {
                         )
                     }
                 } else {
+                    if (stav == StavOpravneni.ODMITNUTO) {
+                        Text(
+                            stringResource(R.string.poloha_bez_opravneni)
+                        )
+
+                        Spacer(Modifier.height(8.dp))
+                    }
+
                     Button(onClick = {
                         val potrebaVysvetlit =
-                            activity != null && ActivityCompat
-                                .shouldShowRequestPermissionRationale(
-                                    activity,
-                                    OPRAVNENI_POLOHA
-                                )
+                            stav == StavOpravneni.ODMITNUTO ||
+                                    (
+                                            activity != null &&
+                                                    ActivityCompat.shouldShowRequestPermissionRationale(
+                                                        activity,
+                                                        OPRAVNENI_POLOHA
+                                                    )
+                                            )
 
                         if (potrebaVysvetlit) {
                             zobrazitVysvetleni = true

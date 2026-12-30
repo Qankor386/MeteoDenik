@@ -30,4 +30,6 @@
     <string name="otevrit_nastaveni">Otevřít nastavení</string>
     <string name="poloha_souradnice">Zeměpisná šířka: %1$.4f, délka: %2$.4f</string>
     <string name="poloha_nedostupna">Poslední známá poloha není dostupná. Zkuste to znovu později.</string>
+    <string name="poloha_zrusit">Zrušit</string>
+    <string name="poloha_trvale_odmitnuta">Přístup k poloze je trvale odmítnut. Města můžete dál vybírat ručně a záznamy ukládat jako obvykle. Pokud chcete zobrazit polohu zařízení, povolte přístup v nastavení aplikace.</string>
 </resources>

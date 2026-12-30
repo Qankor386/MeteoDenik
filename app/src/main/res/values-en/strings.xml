@@ -28,4 +28,6 @@
     <string name="otevrit_nastaveni">Open settings</string>
     <string name="poloha_souradnice">Latitude: %1$.4f, longitude: %2$.4f</string>
     <string name="poloha_nedostupna">Last known location is unavailable. Please try again later.</string>
+    <string name="poloha_zrusit">Cancel</string>
+    <string name="poloha_trvale_odmitnuta">Location access has been permanently denied. You can still select cities manually and save records as usual. To display the device location, enable access in the app settings.</string>
 </resources>
