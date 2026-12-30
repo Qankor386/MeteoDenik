@@ -30,4 +30,14 @@
     <string name="poloha_nedostupna">Last known location is unavailable. Please try again later.</string>
     <string name="poloha_zrusit">Cancel</string>
     <string name="poloha_trvale_odmitnuta">Location access has been permanently denied. You can still select cities manually and save records as usual. To display the device location, enable access in the app settings.</string>
+
+    <string name="mesta_titulek">My cities</string>
+    <string name="mesta_prazdno">No cities yet. Add the first one.</string>
+    <string name="mesto_pole_label">City name</string>
+    <string name="mesto_pridat">Add</string>
+    <string name="mesto_teplota">%1$.1f °C</string>
+    <string name="mesto_teplota_neznama">Temperature not known yet</string>
+    <string name="mesto_avatar_popis">City badge</string>
+
+
 </resources>

@@ -7,8 +7,8 @@ import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.core.content.ContextCompat
-import cz.utb.meteodenik.ui.SeznamMestObrazovka
 import cz.utb.meteodenik.ui.theme.MeteoDenikTheme
+import cz.utb.meteodenik.ui.MestaObrazovka
 
 private const val TAG = "Cyklus"
 
@@ -30,7 +30,7 @@ class MainActivity : ComponentActivity() {
 
         setContent {
             MeteoDenikTheme {
-                SeznamMestObrazovka()
+                MestaObrazovka()
             }
         }
     }
