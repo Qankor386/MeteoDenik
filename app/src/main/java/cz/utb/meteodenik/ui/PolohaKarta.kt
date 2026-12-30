@@ -1,8 +1,11 @@
 package cz.utb.meteodenik.ui
 
 import android.Manifest
+import android.content.Context
 import android.content.Intent
 import android.content.pm.PackageManager
+import android.location.Location
+import android.location.LocationManager
 import android.net.Uri
 import android.provider.Settings
 import androidx.activity.compose.LocalActivity
@@ -17,6 +20,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -33,9 +37,15 @@ import androidx.lifecycle.LifecycleEventObserver
 import androidx.lifecycle.LifecycleOwner
 import cz.utb.meteodenik.R
 
-private const val OPRAVNENI_POLOHA = Manifest.permission.ACCESS_COARSE_LOCATION
+private const val OPRAVNENI_POLOHA =
+    Manifest.permission.ACCESS_COARSE_LOCATION
 
-enum class StavOpravneni { NEZNAMY, ODMITNUTO, ODMITNUTO_NATRVALO, UDELENO }
+enum class StavOpravneni {
+    NEZNAMY,
+    ODMITNUTO,
+    ODMITNUTO_NATRVALO,
+    UDELENO
+}
 
 @Composable
 fun PolohaKarta(onPolohaPovolena: () -> Unit) {
@@ -44,79 +54,208 @@ fun PolohaKarta(onPolohaPovolena: () -> Unit) {
 
     var stav by remember {
         mutableStateOf(
-            if (ContextCompat.checkSelfPermission(context, OPRAVNENI_POLOHA)
-                == PackageManager.PERMISSION_GRANTED
-            ) StavOpravneni.UDELENO else StavOpravneni.NEZNAMY
+            if (
+                ContextCompat.checkSelfPermission(
+                    context,
+                    OPRAVNENI_POLOHA
+                ) == PackageManager.PERMISSION_GRANTED
+            ) {
+                StavOpravneni.UDELENO
+            } else {
+                StavOpravneni.NEZNAMY
+            }
         )
     }
-    var zobrazitVysvetleni by remember { mutableStateOf(false) }
+
+    var zobrazitVysvetleni by remember {
+        mutableStateOf(false)
+    }
+
+    // Poslední známá poloha získaná ze systémového LocationManageru.
+    var poloha by remember {
+        mutableStateOf<Location?>(null)
+    }
+
+    var polohaNedostupna by remember {
+        mutableStateOf(false)
+    }
+
+    // Načtení polohy – oprávnění kontrolujeme před každým čtením.
+    val nactiPolohu: () -> Unit = {
+        if (
+            ContextCompat.checkSelfPermission(
+                context,
+                OPRAVNENI_POLOHA
+            ) == PackageManager.PERMISSION_GRANTED
+        ) {
+            try {
+                val locationManager =
+                    context.getSystemService(
+                        Context.LOCATION_SERVICE
+                    ) as LocationManager
+
+                poloha = locationManager.getLastKnownLocation(
+                    LocationManager.NETWORK_PROVIDER
+                )
+
+                polohaNedostupna = poloha == null
+            } catch (e: SecurityException) {
+                poloha = null
+                polohaNedostupna = true
+            }
+        }
+    }
 
     val spoustec = rememberLauncherForActivityResult(
         ActivityResultContracts.RequestPermission()
     ) { povoleno ->
         stav = when {
             povoleno -> StavOpravneni.UDELENO
+
             activity != null && ActivityCompat
-                .shouldShowRequestPermissionRationale(activity, OPRAVNENI_POLOHA)
-                -> StavOpravneni.ODMITNUTO
+                .shouldShowRequestPermissionRationale(
+                    activity,
+                    OPRAVNENI_POLOHA
+                ) -> StavOpravneni.ODMITNUTO
+
             else -> StavOpravneni.ODMITNUTO_NATRVALO
         }
-        if (povoleno) onPolohaPovolena()
+
+        if (povoleno) {
+            onPolohaPovolena()
+        }
     }
 
-    // Návrat z Nastavení: uživatel tam mohl oprávnění mezitím povolit.
-    val aktualniOnPolohaPovolena by rememberUpdatedState(onPolohaPovolena)
+    // Po udělení oprávnění načteme poslední známou polohu.
+    LaunchedEffect(stav) {
+        if (stav == StavOpravneni.UDELENO) {
+            nactiPolohu()
+        }
+    }
+
+    // Aktualizace po návratu z Nastavení nebo jiné aplikace.
+    val aktualniOnPolohaPovolena by
+    rememberUpdatedState(onPolohaPovolena)
+
+    val aktualniNactiPolohu by
+    rememberUpdatedState(nactiPolohu)
+
     val lifecycle = (activity as? LifecycleOwner)?.lifecycle
+
     DisposableEffect(lifecycle) {
         val pozorovatel = LifecycleEventObserver { _, udalost ->
-            if (udalost == Lifecycle.Event.ON_RESUME &&
-                stav != StavOpravneni.UDELENO &&
-                ContextCompat.checkSelfPermission(context, OPRAVNENI_POLOHA)
-                == PackageManager.PERMISSION_GRANTED
-            ) {
-                stav = StavOpravneni.UDELENO
-                aktualniOnPolohaPovolena()
+            if (udalost == Lifecycle.Event.ON_RESUME) {
+                val povoleno =
+                    ContextCompat.checkSelfPermission(
+                        context,
+                        OPRAVNENI_POLOHA
+                    ) == PackageManager.PERMISSION_GRANTED
+
+                if (povoleno) {
+                    if (stav != StavOpravneni.UDELENO) {
+                        stav = StavOpravneni.UDELENO
+                        aktualniOnPolohaPovolena()
+                    }
+
+                    aktualniNactiPolohu()
+                }
             }
         }
+
         lifecycle?.addObserver(pozorovatel)
-        onDispose { lifecycle?.removeObserver(pozorovatel) }
+
+        onDispose {
+            lifecycle?.removeObserver(pozorovatel)
+        }
     }
 
     Column(modifier = Modifier.padding(16.dp)) {
         when (stav) {
-            StavOpravneni.UDELENO ->
-                Text(stringResource(R.string.poloha_povolena))
+            StavOpravneni.UDELENO -> {
+                Text(
+                    stringResource(R.string.poloha_povolena),
+                    style = MaterialTheme.typography.bodyLarge
+                )
+
+                Spacer(Modifier.height(8.dp))
+
+                if (poloha != null) {
+                    Text(
+                        stringResource(
+                            R.string.poloha_souradnice,
+                            poloha!!.latitude,
+                            poloha!!.longitude
+                        )
+                    )
+                } else if (polohaNedostupna) {
+                    Text(
+                        stringResource(R.string.poloha_nedostupna)
+                    )
+                }
+            }
 
             StavOpravneni.ODMITNUTO_NATRVALO -> {
                 Text(
-                    text = stringResource(R.string.poloha_bez_opravneni),
+                    text = stringResource(
+                        R.string.poloha_bez_opravneni
+                    ),
                     style = MaterialTheme.typography.bodyMedium
                 )
+
                 Spacer(Modifier.height(8.dp))
+
                 Button(onClick = {
                     context.startActivity(
                         Intent(
                             Settings.ACTION_APPLICATION_DETAILS_SETTINGS,
-                            Uri.fromParts("package", context.packageName, null)
+                            Uri.fromParts(
+                                "package",
+                                context.packageName,
+                                null
+                            )
                         )
                     )
-                }) { Text(stringResource(R.string.otevrit_nastaveni)) }
+                }) {
+                    Text(stringResource(R.string.otevrit_nastaveni))
+                }
             }
 
-            else -> if (zobrazitVysvetleni) {
-                Text(stringResource(R.string.poloha_vysvetleni))
-                Spacer(Modifier.height(8.dp))
-                Button(onClick = {
-                    zobrazitVysvetleni = false
-                    spoustec.launch(OPRAVNENI_POLOHA)
-                }) { Text(stringResource(R.string.poloha_pokracovat)) }
-            } else {
-                Button(onClick = {
-                    val potrebaVysvetlit = activity != null && ActivityCompat
-                        .shouldShowRequestPermissionRationale(activity, OPRAVNENI_POLOHA)
-                    if (potrebaVysvetlit) zobrazitVysvetleni = true
-                    else spoustec.launch(OPRAVNENI_POLOHA)
-                }) { Text(stringResource(R.string.poloha_zjistit)) }
+            else -> {
+                if (zobrazitVysvetleni) {
+                    Text(
+                        stringResource(R.string.poloha_vysvetleni)
+                    )
+
+                    Spacer(Modifier.height(8.dp))
+
+                    Button(onClick = {
+                        zobrazitVysvetleni = false
+                        spoustec.launch(OPRAVNENI_POLOHA)
+                    }) {
+                        Text(
+                            stringResource(R.string.poloha_pokracovat)
+                        )
+                    }
+                } else {
+                    Button(onClick = {
+                        val potrebaVysvetlit =
+                            activity != null && ActivityCompat
+                                .shouldShowRequestPermissionRationale(
+                                    activity,
+                                    OPRAVNENI_POLOHA
+                                )
+
+                        if (potrebaVysvetlit) {
+                            zobrazitVysvetleni = true
+                        } else {
+                            spoustec.launch(OPRAVNENI_POLOHA)
+                        }
+                    }) {
+                        Text(
+                            stringResource(R.string.poloha_zjistit)
+                        )
+                    }
+                }
             }
         }
     }

@@ -28,4 +28,6 @@
     <string name="poloha_povolena">Poloha je povolena</string>
     <string name="poloha_bez_opravneni">Bez oprávnění k poloze vyberte město ručně.</string>
     <string name="otevrit_nastaveni">Otevřít nastavení</string>
+    <string name="poloha_souradnice">Zeměpisná šířka: %1$.4f, délka: %2$.4f</string>
+    <string name="poloha_nedostupna">Poslední známá poloha není dostupná. Zkuste to znovu později.</string>
 </resources>
