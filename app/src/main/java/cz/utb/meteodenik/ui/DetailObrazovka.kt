@@ -31,13 +31,19 @@ fun DetailObrazovka(mesto: String, teplota: Double) {
                 style = MaterialTheme.typography.headlineMedium
             )
 
-            Text(
-                text = if (teplota.isNaN()) {
-                    stringResource(R.string.teplota_chybi)
-                } else {
-                    stringResource(R.string.teplota_format, teplota)
-                }
-            )
+            if (teplota.isNaN()) {
+                Text(
+                    text = stringResource(R.string.teplota_chybi)
+                )
+            } else {
+                Text(
+                    text = stringResource(
+                        R.string.detail_souhrn,
+                        mesto,
+                        teplota
+                    )
+                )
+            }
 
             SdiletTlacitko(
                 mesto = mesto,
@@ -57,24 +63,28 @@ fun SdiletTlacitko(mesto: String, teplota: Double) {
         teplota
     )
 
-    Button(onClick = {
-        val sendIntent = Intent(Intent.ACTION_SEND).apply {
-            type = "text/plain"
-            putExtra(Intent.EXTRA_TEXT, text)
-        }
+    Button(
+        onClick = {
+            val sendIntent = Intent(Intent.ACTION_SEND).apply {
+                type = "text/plain"
+                putExtra(Intent.EXTRA_TEXT, text)
+            }
 
-        try {
-            context.startActivity(
-                Intent.createChooser(sendIntent, null)
-            )
-        } catch (e: ActivityNotFoundException) {
-            Log.w(
-                TAG,
-                "Na tomto zařízení není nic, co by umělo přijmout text",
-                e
-            )
+            try {
+                context.startActivity(
+                    Intent.createChooser(sendIntent, null)
+                )
+            } catch (e: ActivityNotFoundException) {
+                Log.w(
+                    TAG,
+                    "Na tomto zařízení není nic, co by umělo přijmout text",
+                    e
+                )
+            }
         }
-    }) {
-        Text(stringResource(R.string.sdilet_zaznam))
+    ) {
+        Text(
+            stringResource(R.string.sdilet_zaznam)
+        )
     }
 }
