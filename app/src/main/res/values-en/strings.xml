@@ -62,4 +62,20 @@
     <string name="akce_zkusit_znovu">Try again</string>
     <string name="akce_obnovit">Refresh</string>
 
+    <string name="pocasi_jasno">clear</string>
+    <string name="pocasi_polojasno">partly cloudy</string>
+    <string name="pocasi_zatazeno">overcast</string>
+    <string name="pocasi_mlha">fog</string>
+    <string name="pocasi_mrholeni">drizzle</string>
+    <string name="pocasi_dest">rain</string>
+    <string name="pocasi_snezeni">snow</string>
+    <string name="pocasi_prehanky">showers</string>
+    <string name="pocasi_bourka">thunderstorm</string>
+    <string name="pocasi_neznamy">unknown conditions</string>
+    <string name="detail_vlhkost">Humidity: %1$d %%</string>
+    <string name="detail_vitr">Wind speed: %1$.1f km/h</string>
+    <string name="detail_cas_mereni">Measurement time: %1$s</string>
+    <string name="detail_nacitani">Loading current weather…</string>
+    <string name="detail_pocasi_nedostupne">Could not load weather.</string>
+
 </resources>

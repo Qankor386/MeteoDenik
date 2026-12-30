@@ -30,15 +30,29 @@ fun MestoKarta(
                 style = MaterialTheme.typography.titleMedium
             )
 
-            Text(
-                text = radek.pocasi?.let {
-                    stringResource(
+            val pocasi = radek.pocasi
+
+            if (pocasi == null) {
+                Text(
+                    text = stringResource(R.string.teplota_chybi),
+                    style = MaterialTheme.typography.bodyMedium
+                )
+            } else {
+                Text(
+                    text = stringResource(
                         R.string.teplota_format,
-                        it.teplotaC
-                    )
-                } ?: stringResource(R.string.teplota_chybi),
-                style = MaterialTheme.typography.bodyMedium
-            )
+                        pocasi.teplotaC
+                    ),
+                    style = MaterialTheme.typography.bodyMedium
+                )
+
+                Text(
+                    text = stringResource(
+                        pocasi.stav.textProUzivatele()
+                    ),
+                    style = MaterialTheme.typography.bodyMedium
+                )
+            }
         }
     }
 }

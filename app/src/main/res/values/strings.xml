@@ -66,4 +66,20 @@
     <string name="akce_zkusit_znovu">Zkusit znovu</string>
     <string name="akce_obnovit">Obnovit</string>
 
+    <string name="pocasi_jasno">jasno</string>
+    <string name="pocasi_polojasno">polojasno</string>
+    <string name="pocasi_zatazeno">zataženo</string>
+    <string name="pocasi_mlha">mlha</string>
+    <string name="pocasi_mrholeni">mrholení</string>
+    <string name="pocasi_dest">déšť</string>
+    <string name="pocasi_snezeni">sněžení</string>
+    <string name="pocasi_prehanky">přeháňky</string>
+    <string name="pocasi_bourka">bouřka</string>
+    <string name="pocasi_neznamy">neznámý stav</string>
+    <string name="detail_vlhkost">Vlhkost: %1$d %%</string>
+    <string name="detail_vitr">Rychlost větru: %1$.1f km/h</string>
+    <string name="detail_cas_mereni">Čas měření: %1$s</string>
+    <string name="detail_nacitani">Načítám aktuální počasí…</string>
+    <string name="detail_pocasi_nedostupne">Počasí se nepodařilo načíst.</string>
+
 </resources>
