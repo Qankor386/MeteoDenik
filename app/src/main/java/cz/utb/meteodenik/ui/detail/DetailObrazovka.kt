@@ -38,22 +38,6 @@ fun DetailObrazovka(
                 style = MaterialTheme.typography.headlineMedium
             )
 
-            if (mesto != null) {
-
-                Text(
-                    text = if (mesto.teplotaC != null) {
-                        stringResource(
-                            R.string.teplota_format,
-                            mesto.teplotaC
-                        )
-                    } else {
-                        stringResource(R.string.teplota_chybi)
-                    },
-                    style = MaterialTheme.typography.bodyLarge,
-                    modifier = Modifier.padding(top = 8.dp)
-                )
-            }
-
             Button(
                 onClick = onZpet,
                 modifier = Modifier.padding(top = 24.dp)

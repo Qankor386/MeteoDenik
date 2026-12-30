@@ -1,14 +1,18 @@
-
 package cz.utb.meteodenik.ui.mesta
 
-import android.util.Log
 import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
+import androidx.lifecycle.viewModelScope
+import cz.utb.meteodenik.data.DuvodSelhani
 import cz.utb.meteodenik.data.MestaZdroj
+import cz.utb.meteodenik.data.MeteoRepository
+import cz.utb.meteodenik.data.Repozitare
+import cz.utb.meteodenik.data.VysledekSite
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
+import kotlinx.coroutines.launch
 
 private const val KLIC_VYBRANE_MESTO = "vybraneMestoId"
 
@@ -16,61 +20,79 @@ class MestaViewModel(
     private val savedStateHandle: SavedStateHandle
 ) : ViewModel() {
 
-    // Veškerý stav obrazovky držíme v jednom objektu MestaUiState.
+    private val repository: MeteoRepository = Repozitare.meteo
+
     private val _uiState = MutableStateFlow(
         MestaUiState(
-            mesta = MestaZdroj.mesta.value,
-            vybraneMestoId = savedStateHandle[KLIC_VYBRANE_MESTO]
+            mesta = vychoziMesta(),
+            vybraneMestoId = savedStateHandle.get<Int>(KLIC_VYBRANE_MESTO)
         )
     )
 
-    // UI smí stav pouze číst, nikoli přímo měnit.
     val uiState: StateFlow<MestaUiState> = _uiState.asStateFlow()
+
+    init {
+        obnov()
+    }
 
     fun vyberMesto(id: Int) {
         savedStateHandle[KLIC_VYBRANE_MESTO] = id
-
-        _uiState.update { aktualniStav ->
-            aktualniStav.copy(
-                vybraneMestoId = id
-            )
+        _uiState.update {
+            it.copy(vybraneMestoId = id)
         }
     }
 
-    fun pridejMesto(nazev: String) {
-        val upravenyNazev = nazev.trim()
+    fun obnov(vynutit: Boolean = false) {
+        viewModelScope.launch {
+            _uiState.update {
+                it.copy(
+                    nacitaSe = true,
+                    chyba = null
+                )
+            }
 
-        // Prázdný nebo mezerový název ignorujeme.
-        if (upravenyNazev.isBlank()) return
+            try {
+                var prvniChyba: DuvodSelhani? = null
 
-        MestaZdroj.pridej(upravenyNazev)
+                val doplnenaMesta = _uiState.value.mesta.map { radek ->
+                    when (
+                        val vysledek = repository.aktualniPocasi(
+                            mesto = radek.mesto,
+                            vynutitObnovu = vynutit
+                        )
+                    ) {
+                        is VysledekSite.Uspech -> {
+                            radek.copy(pocasi = vysledek.data)
+                        }
 
-        _uiState.update { aktualniStav ->
-            aktualniStav.copy(
-                mesta = MestaZdroj.mesta.value
-            )
-        }
-    }
+                        is VysledekSite.Selhani -> {
+                            if (prvniChyba == null) {
+                                prvniChyba = vysledek.duvod
+                            }
 
-    fun smazMesto(id: Int) {
-        MestaZdroj.smaz(id)
-
-        _uiState.update { aktualniStav ->
-            aktualniStav.copy(
-                mesta = MestaZdroj.mesta.value,
-                vybraneMestoId = if (
-                    aktualniStav.vybraneMestoId == id
-                ) {
-                    null
-                } else {
-                    aktualniStav.vybraneMestoId
+                            // Ponecháme případná dříve načtená data.
+                            radek
+                        }
+                    }
                 }
-            )
+
+                _uiState.update {
+                    it.copy(
+                        mesta = doplnenaMesta,
+                        chyba = prvniChyba
+                    )
+                }
+            } finally {
+                // Indikátor musí zmizet i při chybě nebo zrušení korutiny.
+                _uiState.update {
+                    it.copy(nacitaSe = false)
+                }
+            }
         }
     }
 
-    override fun onCleared() {
-        super.onCleared()
-        Log.d("Stav", "onCleared")
-    }
+    private fun vychoziMesta(): List<MestoSPocasim> =
+        MestaZdroj.mesta.value.map { mesto ->
+            MestoSPocasim(mesto)
+        }
 }
