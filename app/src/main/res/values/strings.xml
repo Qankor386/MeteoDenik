@@ -54,4 +54,6 @@
         <item quantity="other">%d měst</item>
     </plurals>
 
+    <string name="zpet">Zpět</string>
+
 </resources>

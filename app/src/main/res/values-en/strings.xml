@@ -50,4 +50,6 @@
         <item quantity="other">%d cities</item>
     </plurals>
 
+    <string name="zpet">Back</string>
+
 </resources>
