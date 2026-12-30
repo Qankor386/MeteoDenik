@@ -1,5 +1,6 @@
 package cz.utb.meteodenik.data
 
+import android.util.Log
 import kotlinx.serialization.SerializationException
 import retrofit2.HttpException
 import java.io.IOException
@@ -8,10 +9,8 @@ import java.net.UnknownHostException
 import java.time.format.DateTimeParseException
 import kotlin.coroutines.cancellation.CancellationException
 
-/**
- * Jediné místo v aplikaci, kde se zpracovávají
- * síťové výjimky.
- */
+private const val TAG = "Sit"
+
 internal suspend fun <T> bezpecneVolani(
     blok: suspend () -> T
 ): VysledekSite<T> =
@@ -20,14 +19,14 @@ internal suspend fun <T> bezpecneVolani(
     } catch (e: CancellationException) {
         throw e
     } catch (e: UnknownHostException) {
-        VysledekSite.Selhani(
-            DuvodSelhani.BEZ_PRIPOJENI
-        )
+        Log.e(TAG, "BEZ_PRIPOJENI: server nelze najít", e)
+        VysledekSite.Selhani(DuvodSelhani.BEZ_PRIPOJENI)
     } catch (e: SocketTimeoutException) {
-        VysledekSite.Selhani(
-            DuvodSelhani.SERVER_NEODPOVIDA
-        )
+        Log.e(TAG, "SERVER_NEODPOVIDA: vypršel časový limit", e)
+        VysledekSite.Selhani(DuvodSelhani.SERVER_NEODPOVIDA)
     } catch (e: HttpException) {
+        Log.e(TAG, "HTTP chyba: ${e.code()}", e)
+
         VysledekSite.Selhani(
             when {
                 e.code() == 429 ->
@@ -41,15 +40,12 @@ internal suspend fun <T> bezpecneVolani(
             }
         )
     } catch (e: SerializationException) {
-        VysledekSite.Selhani(
-            DuvodSelhani.NEPLATNA_ODPOVED
-        )
+        Log.e(TAG, "NEPLATNA_ODPOVED: chyba JSON", e)
+        VysledekSite.Selhani(DuvodSelhani.NEPLATNA_ODPOVED)
     } catch (e: DateTimeParseException) {
-        VysledekSite.Selhani(
-            DuvodSelhani.NEPLATNA_ODPOVED
-        )
+        Log.e(TAG, "NEPLATNA_ODPOVED: chyba formátu času", e)
+        VysledekSite.Selhani(DuvodSelhani.NEPLATNA_ODPOVED)
     } catch (e: IOException) {
-        VysledekSite.Selhani(
-            DuvodSelhani.JINA_CHYBA_SITE
-        )
+        Log.e(TAG, "JINA_CHYBA_SITE", e)
+        VysledekSite.Selhani(DuvodSelhani.JINA_CHYBA_SITE)
     }
