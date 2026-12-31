@@ -4,12 +4,15 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import cz.utb.meteodenik.data.DuvodSelhani
 import cz.utb.meteodenik.data.MeteoRepository
+import cz.utb.meteodenik.data.VysledekSite
 import cz.utb.meteodenik.data.nastaveni.JednotkaTeploty
 import cz.utb.meteodenik.data.nastaveni.Nastaveni
+import cz.utb.meteodenik.model.NalezeneMesto
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
@@ -28,6 +31,17 @@ class MestaViewModel @Inject constructor(
     )
 
     private val stavAkce = MutableStateFlow(StavAkce())
+
+    private val _vysledkyHledani =
+        MutableStateFlow<List<NalezeneMesto>>(emptyList())
+
+    val vysledkyHledani: StateFlow<List<NalezeneMesto>> =
+        _vysledkyHledani.asStateFlow()
+
+    private val _hledaniDokonceno = MutableStateFlow(false)
+
+    val hledaniDokonceno: StateFlow<Boolean> =
+        _hledaniDokonceno.asStateFlow()
 
     val uiState: StateFlow<MestaUiState> = combine(
         repository.sledujMesta(),
@@ -73,6 +87,43 @@ class MestaViewModel @Inject constructor(
                     JednotkaTeploty.CELSIUS
 
             nastaveni.nastavJednotku(nova)
+        }
+    }
+
+    fun najdiMesta(dotaz: String) {
+        if (dotaz.isBlank()) return
+
+        viewModelScope.launch {
+            _vysledkyHledani.value = emptyList()
+            _hledaniDokonceno.value = false
+
+            stavAkce.update {
+                it.copy(chyba = null)
+            }
+
+            when (val vysledek = repository.najdiMesta(dotaz.trim())) {
+                is VysledekSite.Uspech -> {
+                    _vysledkyHledani.value = vysledek.data
+                    _hledaniDokonceno.value = true
+                }
+
+                is VysledekSite.Selhani -> {
+                    stavAkce.update {
+                        it.copy(chyba = vysledek.duvod)
+                    }
+                }
+            }
+        }
+    }
+
+    fun pridejMesto(nalezene: NalezeneMesto) {
+        viewModelScope.launch {
+            repository.pridejMesto(nalezene)
+
+            _vysledkyHledani.value = emptyList()
+            _hledaniDokonceno.value = false
+
+            obnov(vynutit = true)
         }
     }
 }

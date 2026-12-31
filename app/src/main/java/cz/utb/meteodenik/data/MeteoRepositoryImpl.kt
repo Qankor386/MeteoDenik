@@ -32,17 +32,6 @@ class MeteoRepositoryImpl @Inject constructor(
         vynutit: Boolean
     ): DuvodSelhani? {
 
-        // Dočasné vložení Zlína do prázdné databáze.
-        if (dao.nactiMesta().isEmpty()) {
-            dao.vlozMesto(
-                MestoEntity(
-                    nazev = "Zlín",
-                    sirka = 49.2265,
-                    delka = 17.6683
-                )
-            )
-        }
-
         var prvniChyba: DuvodSelhani? = null
 
         for (mesto in dao.nactiMesta()) {

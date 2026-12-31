@@ -81,4 +81,9 @@
     <string name="teplota_s_jednotkou">%1$.1f %2$s</string>
     <string name="prepnout_jednotky">°C / °F</string>
 
+    <string name="pridat_mesto">Add city</string>
+    <string name="nazev_mesta">City name</string>
+    <string name="vyhledat_mesto">Search</string>
+    <string name="mesta_nenalezena">No cities found.</string>
+
 </resources>

@@ -5,12 +5,18 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.items
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
@@ -18,6 +24,7 @@ import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import cz.utb.meteodenik.R
+import androidx.compose.foundation.layout.heightIn
 
 @Composable
 fun SeznamMestObrazovka(
@@ -25,7 +32,18 @@ fun SeznamMestObrazovka(
     modifier: Modifier = Modifier,
     mestaViewModel: MestaViewModel = hiltViewModel()
 ) {
-    val stav by mestaViewModel.uiState.collectAsStateWithLifecycle()
+    val stav by mestaViewModel.uiState
+        .collectAsStateWithLifecycle()
+
+    val vysledky by mestaViewModel.vysledkyHledani
+        .collectAsStateWithLifecycle()
+
+    val hledaniDokonceno by mestaViewModel.hledaniDokonceno
+        .collectAsStateWithLifecycle()
+
+    var dotaz by rememberSaveable {
+        mutableStateOf("")
+    }
 
     Scaffold(
         modifier = modifier
@@ -54,7 +72,7 @@ fun SeznamMestObrazovka(
                     }
                 ) {
                     Text(
-                        text = stringResource(R.string.akce_obnovit)
+                        stringResource(R.string.akce_obnovit)
                     )
                 }
 
@@ -65,6 +83,77 @@ fun SeznamMestObrazovka(
                         stringResource(R.string.prepnout_jednotky)
                     )
                 }
+            }
+
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(horizontal = 16.dp),
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                OutlinedTextField(
+                    value = dotaz,
+                    onValueChange = { dotaz = it },
+                    label = {
+                        Text(
+                            stringResource(R.string.nazev_mesta)
+                        )
+                    },
+                    singleLine = true,
+                    modifier = Modifier.weight(1f)
+                )
+
+                TextButton(
+                    onClick = {
+                        mestaViewModel.najdiMesta(dotaz)
+                    },
+                    enabled = dotaz.isNotBlank()
+                ) {
+                    Text(
+                        stringResource(R.string.vyhledat_mesto)
+                    )
+                }
+            }
+
+            if (vysledky.isNotEmpty()) {
+                LazyColumn(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .heightIn(max = 220.dp)
+                ) {
+                    items(vysledky) { nalezene ->
+                        Row(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .padding(horizontal = 16.dp),
+                            horizontalArrangement =
+                                Arrangement.SpaceBetween,
+                            verticalAlignment =
+                                Alignment.CenterVertically
+                        ) {
+                            Text(
+                                text = nalezene.nazev,
+                                modifier = Modifier.weight(1f)
+                            )
+
+                            TextButton(
+                                onClick = {
+                                    mestaViewModel.pridejMesto(nalezene)
+                                    dotaz = ""
+                                }
+                            ) {
+                                Text(
+                                    stringResource(R.string.pridat_mesto)
+                                )
+                            }
+                        }
+                    }
+                }
+            } else if (hledaniDokonceno) {
+                Text(
+                    text = stringResource(R.string.mesta_nenalezena),
+                    modifier = Modifier.padding(16.dp)
+                )
             }
 
             SeznamMestObsah(
