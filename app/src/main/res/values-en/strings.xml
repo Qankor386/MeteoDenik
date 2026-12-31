@@ -78,4 +78,7 @@
     <string name="detail_nacitani">Loading current weather…</string>
     <string name="detail_pocasi_nedostupne">Could not load weather.</string>
 
+    <string name="teplota_s_jednotkou">%1$.1f %2$s</string>
+    <string name="prepnout_jednotky">°C / °F</string>
+
 </resources>

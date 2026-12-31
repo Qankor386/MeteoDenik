@@ -65,6 +65,7 @@ fun SeznamMestObsah(
             ) { radek ->
                 MestoKarta(
                     radek = radek,
+                    jednotka = stav.jednotka,
                     modifier = Modifier.clickable {
                         onMestoKliknuto(radek.mesto.id)
                     }

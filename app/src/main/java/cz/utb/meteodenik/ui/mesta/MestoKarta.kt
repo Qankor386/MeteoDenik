@@ -10,17 +10,17 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import cz.utb.meteodenik.R
+import cz.utb.meteodenik.data.nastaveni.JednotkaTeploty
+import cz.utb.meteodenik.model.MestoSPocasim
 
 @Composable
 fun MestoKarta(
     radek: MestoSPocasim,
+    jednotka: JednotkaTeploty,
     modifier: Modifier = Modifier
 ) {
     Card(
-        modifier = modifier.padding(
-            horizontal = 16.dp,
-            vertical = 6.dp
-        )
+        modifier = modifier.padding(horizontal = 16.dp, vertical = 6.dp)
     ) {
         Column(
             modifier = Modifier.padding(16.dp)
@@ -33,24 +33,11 @@ fun MestoKarta(
             val pocasi = radek.pocasi
 
             if (pocasi == null) {
-                Text(
-                    text = stringResource(R.string.teplota_chybi),
-                    style = MaterialTheme.typography.bodyMedium
-                )
+                Text(stringResource(R.string.teplota_chybi))
             } else {
-                Text(
-                    text = stringResource(
-                        R.string.teplota_format,
-                        pocasi.teplotaC
-                    ),
-                    style = MaterialTheme.typography.bodyMedium
-                )
-
-                Text(
-                    text = stringResource(
-                        pocasi.stav.textProUzivatele()
-                    ),
-                    style = MaterialTheme.typography.bodyMedium
+                Teplota(
+                    stupneC = pocasi.teplotaC,
+                    jednotka = jednotka
                 )
             }
         }

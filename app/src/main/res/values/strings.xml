@@ -82,4 +82,7 @@
     <string name="detail_nacitani">Načítám aktuální počasí…</string>
     <string name="detail_pocasi_nedostupne">Počasí se nepodařilo načíst.</string>
 
+    <string name="teplota_s_jednotkou">%1$.1f %2$s</string>
+    <string name="prepnout_jednotky">°C / °F</string>
+
 </resources>

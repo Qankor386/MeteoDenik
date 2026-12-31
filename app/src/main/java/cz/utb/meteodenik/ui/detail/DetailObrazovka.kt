@@ -6,7 +6,6 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.Button
-import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
@@ -15,8 +14,8 @@ import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
+import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import androidx.lifecycle.viewmodel.compose.viewModel
 import cz.utb.meteodenik.R
 import cz.utb.meteodenik.ui.mesta.textProUzivatele
 import java.time.format.DateTimeFormatter
@@ -25,9 +24,8 @@ import java.time.format.DateTimeFormatter
 fun DetailObrazovka(
     onZpet: () -> Unit,
     modifier: Modifier = Modifier,
-    detailViewModel: DetailViewModel = viewModel()
+    detailViewModel: DetailViewModel = hiltViewModel()
 ) {
-    val mesto = detailViewModel.mesto
     val stav by detailViewModel.uiState.collectAsStateWithLifecycle()
 
     Scaffold(
@@ -40,90 +38,69 @@ fun DetailObrazovka(
                 .padding(16.dp)
         ) {
             Text(
-                text = mesto?.nazev
+                text = stav.mesto?.nazev
                     ?: stringResource(R.string.mesto_nezname),
                 style = MaterialTheme.typography.headlineMedium
             )
 
             Spacer(modifier = Modifier.height(16.dp))
 
-            when {
-                stav.nacitaSe -> {
-                    CircularProgressIndicator()
+            if (stav.pocasi != null) {
+                val pocasi = stav.pocasi!!
 
-                    Spacer(modifier = Modifier.height(8.dp))
+                Text(
+                    text = stringResource(
+                        R.string.teplota_format,
+                        pocasi.teplotaC
+                    ),
+                    style = MaterialTheme.typography.headlineSmall
+                )
 
-                    Text(
-                        text = stringResource(R.string.detail_nacitani)
+                Spacer(modifier = Modifier.height(8.dp))
+
+                Text(
+                    text = stringResource(
+                        pocasi.stav.textProUzivatele()
+                    ),
+                    style = MaterialTheme.typography.bodyLarge
+                )
+
+                Spacer(modifier = Modifier.height(12.dp))
+
+                Text(
+                    text = stringResource(
+                        R.string.detail_vlhkost,
+                        pocasi.vlhkostProcent
                     )
-                }
+                )
 
-                stav.pocasi != null -> {
-                    val pocasi = stav.pocasi!!
-
-                    Text(
-                        text = stringResource(
-                            R.string.teplota_format,
-                            pocasi.teplotaC
-                        ),
-                        style = MaterialTheme.typography.headlineSmall
+                Text(
+                    text = stringResource(
+                        R.string.detail_vitr,
+                        pocasi.rychlostVetruKmH
                     )
+                )
 
-                    Spacer(modifier = Modifier.height(8.dp))
-
-                    Text(
-                        text = stringResource(
-                            pocasi.stav.textProUzivatele()
-                        ),
-                        style = MaterialTheme.typography.bodyLarge
-                    )
-
-                    Spacer(modifier = Modifier.height(12.dp))
-
-                    Text(
-                        text = stringResource(
-                            R.string.detail_vlhkost,
-                            pocasi.vlhkostProcent
+                Text(
+                    text = stringResource(
+                        R.string.detail_cas_mereni,
+                        pocasi.cas.format(
+                            DateTimeFormatter.ofPattern("dd.MM.yyyy HH:mm")
                         )
                     )
-
-                    Text(
-                        text = stringResource(
-                            R.string.detail_vitr,
-                            pocasi.rychlostVetruKmH
-                        )
+                )
+            } else {
+                Text(
+                    text = stringResource(
+                        R.string.detail_pocasi_nedostupne
                     )
-
-                    Text(
-                        text = stringResource(
-                            R.string.detail_cas_mereni,
-                            pocasi.cas.format(
-                                DateTimeFormatter.ofPattern(
-                                    "dd.MM.yyyy HH:mm"
-                                )
-                            )
-                        )
-                    )
-                }
-
-                else -> {
-                    Text(
-                        text = stringResource(
-                            stav.chyba?.textProUzivatele()
-                                ?: R.string.detail_pocasi_nedostupne
-                        )
-                    )
-                }
+                )
             }
 
             Spacer(modifier = Modifier.height(24.dp))
 
-            Button(
-                onClick = onZpet
-            ) {
-                Text(
-                    text = stringResource(R.string.zpet)
-                )
+            Button(onClick = onZpet) {
+                Text(text = stringResource(R.string.zpet))
             }
         }
     }

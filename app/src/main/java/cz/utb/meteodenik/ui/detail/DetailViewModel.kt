@@ -4,55 +4,45 @@ import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import androidx.navigation.toRoute
-import cz.utb.meteodenik.data.MestaZdroj
-import cz.utb.meteodenik.data.Repozitare
-import cz.utb.meteodenik.data.VysledekSite
+import cz.utb.meteodenik.data.MeteoRepository
 import cz.utb.meteodenik.model.Mesto
+import cz.utb.meteodenik.model.MeteoZaznam
 import cz.utb.meteodenik.navigace.Detail
-import kotlinx.coroutines.flow.MutableStateFlow
+import dagger.hilt.android.lifecycle.HiltViewModel
+import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
-import kotlinx.coroutines.flow.asStateFlow
-import kotlinx.coroutines.launch
+import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.flow.stateIn
+import javax.inject.Inject
 
-class DetailViewModel(
-    savedStateHandle: SavedStateHandle
+data class DetailUiState(
+    val mesto: Mesto? = null,
+    val pocasi: MeteoZaznam? = null
+)
+
+@HiltViewModel
+class DetailViewModel @Inject constructor(
+    savedStateHandle: SavedStateHandle,
+    repository: MeteoRepository
 ) : ViewModel() {
 
-    private val destinace = savedStateHandle.toRoute<Detail>()
+    private val argumenty: Detail = savedStateHandle.toRoute()
 
-    val mesto: Mesto? =
-        MestaZdroj.podleId(destinace.mestoId)
+    val uiState: StateFlow<DetailUiState> =
+        repository.sledujMesta()
+            .map { seznam ->
+                val radek = seznam.firstOrNull {
+                    it.mesto.id == argumenty.mestoId
+                }
 
-    private val _uiState = MutableStateFlow(DetailUiState())
-    val uiState: StateFlow<DetailUiState> = _uiState.asStateFlow()
-
-    init {
-        nactiPocasi()
-    }
-
-    private fun nactiPocasi() {
-        val aktualniMesto = mesto ?: return
-
-        viewModelScope.launch {
-            when (
-                val vysledek = Repozitare.meteo.aktualniPocasi(
-                    mesto = aktualniMesto
+                DetailUiState(
+                    mesto = radek?.mesto,
+                    pocasi = radek?.pocasi
                 )
-            ) {
-                is VysledekSite.Uspech -> {
-                    _uiState.value = DetailUiState(
-                        pocasi = vysledek.data,
-                        nacitaSe = false
-                    )
-                }
-
-                is VysledekSite.Selhani -> {
-                    _uiState.value = DetailUiState(
-                        nacitaSe = false,
-                        chyba = vysledek.duvod
-                    )
-                }
             }
-        }
-    }
+            .stateIn(
+                viewModelScope,
+                SharingStarted.WhileSubscribed(5_000),
+                DetailUiState()
+            )
 }
