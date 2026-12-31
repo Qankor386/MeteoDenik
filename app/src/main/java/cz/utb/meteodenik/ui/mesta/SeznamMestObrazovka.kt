@@ -164,6 +164,8 @@ fun SeznamMestObrazovka(
                 )
             }
 
+            HistorieSekce()
+
             SeznamMestObsah(
                 stav = stav,
                 onZkusitZnovu = {
