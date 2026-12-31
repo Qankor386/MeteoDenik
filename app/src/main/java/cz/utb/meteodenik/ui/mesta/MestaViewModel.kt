@@ -67,11 +67,10 @@ class MestaViewModel @Inject constructor(
     fun prepniJednotku() {
         viewModelScope.launch {
             val nova =
-                if (uiState.value.jednotka == JednotkaTeploty.CELSIUS) {
+                if (uiState.value.jednotka == JednotkaTeploty.CELSIUS)
                     JednotkaTeploty.FAHRENHEIT
-                } else {
+                else
                     JednotkaTeploty.CELSIUS
-                }
 
             nastaveni.nastavJednotku(nova)
         }

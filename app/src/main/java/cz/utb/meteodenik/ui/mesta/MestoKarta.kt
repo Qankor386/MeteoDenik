@@ -20,7 +20,10 @@ fun MestoKarta(
     modifier: Modifier = Modifier
 ) {
     Card(
-        modifier = modifier.padding(horizontal = 16.dp, vertical = 6.dp)
+        modifier = modifier.padding(
+            horizontal = 16.dp,
+            vertical = 6.dp
+        )
     ) {
         Column(
             modifier = Modifier.padding(16.dp)

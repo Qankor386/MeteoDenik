@@ -21,8 +21,11 @@ import javax.inject.Singleton
 @InstallIn(SingletonComponent::class)
 object SitModul {
 
-    private const val URL_PREDPOVED = "https://api.open-meteo.com/"
-    private const val URL_GEOKODOVANI = "https://geocoding-api.open-meteo.com/"
+    private const val URL_PREDPOVED =
+        "https://api.open-meteo.com/"
+
+    private const val URL_GEOKODOVANI =
+        "https://geocoding-api.open-meteo.com/"
 
     @Provides
     @Singleton
@@ -33,19 +36,20 @@ object SitModul {
 
     @Provides
     @Singleton
-    fun poskytniKlienta(): OkHttpClient = OkHttpClient.Builder()
-        .connectTimeout(10, TimeUnit.SECONDS)
-        .readTimeout(15, TimeUnit.SECONDS)
-        .apply {
-            if (BuildConfig.DEBUG) {
-                addInterceptor(
-                    HttpLoggingInterceptor().apply {
-                        level = HttpLoggingInterceptor.Level.BODY
-                    }
-                )
+    fun poskytniKlienta(): OkHttpClient =
+        OkHttpClient.Builder()
+            .connectTimeout(10, TimeUnit.SECONDS)
+            .readTimeout(15, TimeUnit.SECONDS)
+            .apply {
+                if (BuildConfig.DEBUG) {
+                    addInterceptor(
+                        HttpLoggingInterceptor().apply {
+                            level = HttpLoggingInterceptor.Level.BODY
+                        }
+                    )
+                }
             }
-        }
-        .build()
+            .build()
 
     @Provides
     @Singleton
@@ -58,7 +62,9 @@ object SitModul {
             .baseUrl(URL_PREDPOVED)
             .client(klient)
             .addConverterFactory(
-                json.asConverterFactory("application/json".toMediaType())
+                json.asConverterFactory(
+                    "application/json".toMediaType()
+                )
             )
             .build()
 
@@ -73,7 +79,9 @@ object SitModul {
             .baseUrl(URL_GEOKODOVANI)
             .client(klient)
             .addConverterFactory(
-                json.asConverterFactory("application/json".toMediaType())
+                json.asConverterFactory(
+                    "application/json".toMediaType()
+                )
             )
             .build()
 

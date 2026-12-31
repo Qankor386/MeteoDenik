@@ -29,6 +29,7 @@ class MestaViewModelTest {
 
     @Test
     fun `pri chybe site se do stavu dostane duvod selhani`() = runTest {
+
         val fake = FakeMeteoRepository()
         fake.chybaObnovy = DuvodSelhani.BEZ_PRIPOJENI
 

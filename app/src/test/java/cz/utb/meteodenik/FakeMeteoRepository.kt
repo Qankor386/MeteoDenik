@@ -19,14 +19,20 @@ class FakeMeteoRepository : MeteoRepository {
 
     override fun sledujMesta(): Flow<List<MestoSPocasim>> = mesta
 
-    override suspend fun obnovPocasi(vynutit: Boolean): DuvodSelhani? {
+    override suspend fun obnovPocasi(
+        vynutit: Boolean
+    ): DuvodSelhani? {
         pocetObnov++
         return chybaObnovy
     }
 
-    override suspend fun pridejMesto(nalezene: NalezeneMesto) = Unit
+    override suspend fun pridejMesto(
+        nalezene: NalezeneMesto
+    ) = Unit
 
-    override suspend fun smazMesto(mesto: Mesto) = Unit
+    override suspend fun smazMesto(
+        mesto: Mesto
+    ) = Unit
 
     override suspend fun najdiMesta(dotaz: String) =
         VysledekSite.Uspech(emptyList<NalezeneMesto>())
@@ -34,11 +40,15 @@ class FakeMeteoRepository : MeteoRepository {
 
 class FakeNastaveni : Nastaveni {
 
-    override val jednotka = MutableStateFlow(JednotkaTeploty.CELSIUS)
+    override val jednotka =
+        MutableStateFlow(JednotkaTeploty.CELSIUS)
 
-    override val posledniMestoId = MutableStateFlow<Int?>(null)
+    override val posledniMestoId =
+        MutableStateFlow<Int?>(null)
 
-    override suspend fun nastavJednotku(jednotka: JednotkaTeploty) {
+    override suspend fun nastavJednotku(
+        jednotka: JednotkaTeploty
+    ) {
         this.jednotka.value = jednotka
     }
 

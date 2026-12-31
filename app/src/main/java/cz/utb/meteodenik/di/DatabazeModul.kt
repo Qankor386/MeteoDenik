@@ -29,6 +29,7 @@ object DatabazeModul {
             .build()
 
     @Provides
-    fun poskytniMestoDao(databaze: MeteoDatabaze): MestoDao =
-        databaze.mestoDao()
+    fun poskytniMestoDao(
+        databaze: MeteoDatabaze
+    ): MestoDao = databaze.mestoDao()
 }

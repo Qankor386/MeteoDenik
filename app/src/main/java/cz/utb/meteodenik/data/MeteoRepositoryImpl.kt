@@ -1,3 +1,4 @@
+
 package cz.utb.meteodenik.data
 
 import cz.utb.meteodenik.data.local.MestoDao
@@ -27,9 +28,11 @@ class MeteoRepositoryImpl @Inject constructor(
             radky.map { it.doDomeny() }
         }
 
-    override suspend fun obnovPocasi(vynutit: Boolean): DuvodSelhani? {
-        var prvniChyba: DuvodSelhani? = null
+    override suspend fun obnovPocasi(
+        vynutit: Boolean
+    ): DuvodSelhani? {
 
+        // Dočasné vložení Zlína do prázdné databáze.
         if (dao.nactiMesta().isEmpty()) {
             dao.vlozMesto(
                 MestoEntity(
@@ -39,6 +42,8 @@ class MeteoRepositoryImpl @Inject constructor(
                 )
             )
         }
+
+        var prvniChyba: DuvodSelhani? = null
 
         for (mesto in dao.nactiMesta()) {
             when (val v = bezpecneVolani {
@@ -73,7 +78,9 @@ class MeteoRepositoryImpl @Inject constructor(
         return prvniChyba
     }
 
-    override suspend fun pridejMesto(nalezene: NalezeneMesto) {
+    override suspend fun pridejMesto(
+        nalezene: NalezeneMesto
+    ) {
         dao.vlozMesto(
             MestoEntity(
                 nazev = nalezene.nazev,
@@ -97,8 +104,7 @@ class MeteoRepositoryImpl @Inject constructor(
         dotaz: String
     ): VysledekSite<List<NalezeneMesto>> =
         bezpecneVolani {
-            geoApi.najdiMesta(nazev = dotaz).results.map {
-                it.toDomain()
-            }
+            geoApi.najdiMesta(nazev = dotaz)
+                .results.map { it.toDomain() }
         }
 }

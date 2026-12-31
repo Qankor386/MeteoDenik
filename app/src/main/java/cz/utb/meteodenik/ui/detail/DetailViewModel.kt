@@ -5,8 +5,6 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import androidx.navigation.toRoute
 import cz.utb.meteodenik.data.MeteoRepository
-import cz.utb.meteodenik.model.Mesto
-import cz.utb.meteodenik.model.MeteoZaznam
 import cz.utb.meteodenik.navigace.Detail
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.flow.SharingStarted
@@ -14,11 +12,6 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
 import javax.inject.Inject
-
-data class DetailUiState(
-    val mesto: Mesto? = null,
-    val pocasi: MeteoZaznam? = null
-)
 
 @HiltViewModel
 class DetailViewModel @Inject constructor(

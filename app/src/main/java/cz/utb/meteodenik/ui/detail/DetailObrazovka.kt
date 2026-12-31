@@ -26,7 +26,8 @@ fun DetailObrazovka(
     modifier: Modifier = Modifier,
     detailViewModel: DetailViewModel = hiltViewModel()
 ) {
-    val stav by detailViewModel.uiState.collectAsStateWithLifecycle()
+    val stav by detailViewModel.uiState
+        .collectAsStateWithLifecycle()
 
     Scaffold(
         modifier = modifier.fillMaxSize()
@@ -85,7 +86,9 @@ fun DetailObrazovka(
                     text = stringResource(
                         R.string.detail_cas_mereni,
                         pocasi.cas.format(
-                            DateTimeFormatter.ofPattern("dd.MM.yyyy HH:mm")
+                            DateTimeFormatter.ofPattern(
+                                "dd.MM.yyyy HH:mm"
+                            )
                         )
                     )
                 )

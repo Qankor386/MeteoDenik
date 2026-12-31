@@ -9,11 +9,15 @@ interface MeteoRepository {
 
     fun sledujMesta(): Flow<List<MestoSPocasim>>
 
-    suspend fun obnovPocasi(vynutit: Boolean = false): DuvodSelhani?
+    suspend fun obnovPocasi(
+        vynutit: Boolean = false
+    ): DuvodSelhani?
 
     suspend fun pridejMesto(nalezene: NalezeneMesto)
 
     suspend fun smazMesto(mesto: Mesto)
 
-    suspend fun najdiMesta(dotaz: String): VysledekSite<List<NalezeneMesto>>
+    suspend fun najdiMesta(
+        dotaz: String
+    ): VysledekSite<List<NalezeneMesto>>
 }
