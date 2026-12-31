@@ -28,6 +28,8 @@ import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import cz.utb.meteodenik.R
 import cz.utb.meteodenik.prace.Planovac
+import androidx.compose.runtime.remember
+import androidx.work.WorkManager
 
 @Composable
 fun SeznamMestObrazovka(
@@ -46,6 +48,18 @@ fun SeznamMestObrazovka(
     var dotaz by rememberSaveable { mutableStateOf("") }
 
     val context = LocalContext.current
+
+    val historieWorkFlow = remember(context) {
+        WorkManager.getInstance(context)
+            .getWorkInfosForUniqueWorkFlow(
+                Planovac.JMENO_HISTORIE_AKTUALIZACE
+            )
+    }
+
+    val historieWorkInfos by historieWorkFlow
+        .collectAsStateWithLifecycle(
+            initialValue = emptyList()
+        )
 
     Scaffold(modifier = modifier) { insety ->
         Column(modifier = Modifier.padding(insety)) {
@@ -165,6 +179,26 @@ fun SeznamMestObrazovka(
             }
 
             HistorieSekce()
+
+            Button(
+                onClick = {
+                    Planovac.naplanujHistorii(context, "Zlín")
+                },
+                modifier = Modifier.padding(horizontal = 16.dp)
+            ) {
+                Text("Naplánovat historii")
+            }
+
+            Text(
+                text = "Stav úlohy: ${
+                    historieWorkInfos.firstOrNull()?.state?.name
+                        ?: "Nenaplánováno"
+                }",
+                modifier = Modifier.padding(
+                    horizontal = 16.dp,
+                    vertical = 4.dp
+                )
+            )
 
             SeznamMestObsah(
                 stav = stav,
