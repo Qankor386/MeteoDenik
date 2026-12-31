@@ -32,6 +32,7 @@ class MeteoRepositoryImpl @Inject constructor(
         vynutit: Boolean
     ): DuvodSelhani? {
 
+
         var prvniChyba: DuvodSelhani? = null
 
         for (mesto in dao.nactiMesta()) {
